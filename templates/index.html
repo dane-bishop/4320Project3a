@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1 class="title has-text-centered">Stock Data Visualizer</h1>
+
+
+<!-- Symbol button -->
+<form method="POST" class="box" style="max-width: 900px; margin: 0 auto;">
+  <div class="field">
+    <label class="label">Symbol</label>
+    <div class="control">
+      <div class="select is-fullwidth">
+        <select name="symbol_choice" id="symbol_choice">
+          <option value="" disabled {{ '' == selected.symbol_choice and 'selected' or '' }}>Choose Symbol</option>
+          {% for s in symbols %}
+            <option value="{{ s }}" {{ s == selected.symbol_choice and 'selected' or '' }}>{{ s }}</option>
+          {% endfor %}
+          <option value="CUSTOM" {{ selected.symbol_choice == 'CUSTOM' and 'selected' or '' }}>Custom…</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div id="custom_symbol_wrap" class="field" style="display: none;">
+    <label class="label">Custom Symbol</label>
+    <div class="control">
+      <input class="input" type="text" name="custom_symbol" placeholder="e.g., MU" value="{{ selected.custom_symbol }}">
+    </div>
+  </div>
+
+  <!-- Chart Type -->
+  <div class="field">
+    <label class="label">Chart Type</label>
+    <div class="control">
+      <div class="select is-fullwidth">
+        <select name="chart_type">
+          {% for value, label in chart_types %}
+            <option value="{{ value }}" {{ value == selected.chart_type and 'selected' or '' }}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- Time Series Button -->
+  <div class="field">
+    <label class="label">Time Series</label>
+    <div class="control">
+      <div class="select is-fullwidth">
+        <select name="function">
+          {% for value, label in time_series %}
+            <option value="{{ value }}" {{ value == selected.function and 'selected' or '' }}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <p class="help">Intraday uses 60min interval by default.</p>
+    </div>
+  </div>
+
+
+
+  <!-- Dates Buttons -->
+  <div class="columns">
+    <div class="column">
+      <div class="field">
+        <label class="label">Start Date</label>
+        <div class="control">
+          <input class="input" type="date" name="start_date" value="{{ selected.start_date }}">
+        </div>
+      </div>
+    </div>
+    <div class="column">
+      <div class="field">
+        <label class="label">End Date</label>
+        <div class="control">
+          <input class="input" type="date" name="end_date" value="{{ selected.end_date }}">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="field has-text-centered">
+    <button class="button is-primary is-medium" type="submit">Generate Chart</button>
+  </div>
+</form>
+
+
+
+{% if chart_uri %}
+  <div class="box" style="max-width: 1100px; margin: 2rem auto;">
+    <h2 class="title is-4 has-text-centered">Chart</h2>
+    <!-- Either <embed> or <object> works for SVG data URIs -->
+    <embed type="image/svg+xml" src="{{ chart_uri|safe }}" style="width:100%; height: 520px;" />
+  </div>
+{% endif %}
+
+<script>
+  const selectEl = document.getElementById('symbol_choice');
+  const customWrap = document.getElementById('custom_symbol_wrap');
+
+  function toggleCustom() {
+    if (selectEl.value === 'CUSTOM') {
+      customWrap.style.display = 'block';
+    } else {
+      customWrap.style.display = 'none';
+    }
+  }
+  selectEl.addEventListener('change', toggleCustom);
+
+  toggleCustom();
+</script>
+{% endblock %}

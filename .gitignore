@@ -1,0 +1,16 @@
+.vs/
+.vscode/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.db
+*.vsidx
+*.sqlite
+*.json.backup
+env/
+venv/
